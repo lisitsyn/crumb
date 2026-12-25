@@ -235,6 +235,41 @@ test('CONSENT.GRANT: a repeated grant keeps the visitor ID, also after a withdra
   assert.match(sent[3].i, /^[0-9a-z]{16,28}$/);
 });
 
+test('CONSENT.LIFETIME: a visitor ID ends 390 days after consent, however often the visitor returns', async (t) => {
+  const DAY = 24 * 60 * 60 * 1000;
+  const { page } = await harness.open(t, { clock: true });
+  const goalAfter = async (days, name) => {
+    await page.clock.fastForward(days * DAY);
+    await page.evaluate((goal) => crumb('reachGoal', goal), name);
+    return harness.received((hit) => hit.goal === name);
+  };
+  const storedId = () => page.evaluate(() => localStorage.getItem('crumb_id'));
+  await page.evaluate(() => crumb('consent', true));
+  const first = await goalAfter(0, 'first day');
+  assert.ok(first.visitorId);
+  assert.equal((await goalAfter(200, 'day 200')).visitorId, first.visitorId);
+  assert.equal((await goalAfter(189, 'day 389')).visitorId, first.visitorId);
+  const expired = await goalAfter(1, 'day 390');
+  assert.equal(expired.visitorId, undefined);
+  assert.notEqual(expired.viewId, first.viewId);
+  assert.equal(await storedId(), null);
+  await page.evaluate(() => crumb('consent', true));
+  const renewed = await goalAfter(0, 'renewed');
+  assert.ok(renewed.visitorId);
+  assert.notEqual(renewed.visitorId, first.visitorId);
+});
+
+test('CONSENT.LIFETIME: a stored ID without a creation time is deleted', async (t) => {
+  const { page, sent, settle } = await harness.open(t);
+  await page.evaluate(() => {
+    localStorage.setItem('crumb_id', 'old ');
+    crumb('reachGoal', 'g');
+  });
+  await settle();
+  assert.equal(sent[1].i, undefined);
+  assert.equal(await page.evaluate(() => localStorage.getItem('crumb_id')), null);
+});
+
 test('CONSENT.UNLINK: events after a withdrawal share no ID with the events before it', async (t) => {
   const { page, sent, settle } = await harness.open(t);
   await page.evaluate(() => {

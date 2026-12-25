@@ -1,6 +1,7 @@
 const PROTOCOL_VERSION = 1;
 const ID_KEY = 'crumb_id';
 const WITHDRAWAL_KEY = 'crumb_no';
+const ID_LIFETIME = 390 * 24 * 60 * 60 * 1000;
 const ENGAGED_SECONDS = 15;
 const MAX_URL_LENGTH = 1000;
 const MAX_TITLE_LENGTH = 200;
@@ -17,8 +18,10 @@ export const launch = (browser, autoInit) => {
   const shorten = (address) => address.slice(0, MAX_URL_LENGTH);
 
   const loadVisitorId = () => {
-    const [id, withdrawal = ''] = browser.load(ID_KEY).split(' ');
-    return withdrawal === browser.load(WITHDRAWAL_KEY) ? id : '';
+    const [id, withdrawal, created] = browser.load(ID_KEY).split(' ');
+    if (withdrawal === browser.load(WITHDRAWAL_KEY) && Date.now() - created < ID_LIFETIME) return id;
+    if (id) browser.forget(ID_KEY);
+    return '';
   };
 
   const send = (event, fields) => {
@@ -109,7 +112,7 @@ export const launch = (browser, autoInit) => {
       }
       const withdrawal = browser.load(WITHDRAWAL_KEY);
       if (loadVisitorId()) return;
-      browser.save(ID_KEY, `${browser.randomId()} ${withdrawal}`);
+      browser.save(ID_KEY, `${browser.randomId()} ${withdrawal} ${Date.now()}`);
       if (loadVisitorId()) send('consent');
     },
   };

@@ -39,6 +39,7 @@ test('CONSENT.WITHDRAW: a withdrawal at any moment inside a grant in another tab
     tabs[0].call('consent', true);
     if (calls() < position) break;
     outcomes.push(identifiedAfter(world, tabs));
+    if (position > 1) assert.equal(tabs[0].browser.load('crumb_id'), '', 'no ID stays on the device');
   }
   t.diagnostic(`identified tabs by moment of withdrawal: ${outcomes.join(' ')}`);
   assert.ok(outcomes.length >= 4);

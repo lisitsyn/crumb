@@ -74,11 +74,13 @@
 
 **`CONSENT.WITHDRAW`** `crumb('consent', false)` saves the time of the withdrawal in `localStorage` and deletes the visitor ID. Every open tab stops sending it. The library never sends the time.
 
-**`CONSENT.ORDER`** Each visitor ID is saved with the withdrawal time that the grant read first. The library ignores an ID whose time differs from the latest withdrawal time. Example: tab 1 starts a grant, tab 2 withdraws, and tab 1 then saves its ID. The ID has no time, the withdrawal has one, so no tab uses the ID.
+**`CONSENT.LIFETIME`** A visitor ID lives for 390 days after the consent that created it. Later visits do not extend it. 390 days is 13 × 30 days, which is never longer than 13 calendar months. Example: a consent on 1 January 2026 ends on 26 January 2027. After that, the library deletes the ID and sends events without one, as after a withdrawal. It also deletes an ID that has no creation time.
+
+**`CONSENT.ORDER`** Each visitor ID is saved with the withdrawal time that the grant read first. The library ignores an ID whose time differs from the latest withdrawal time. Example: tab 1 starts a grant, tab 2 withdraws, and tab 1 then saves its ID. The ID has no time, the withdrawal has one, so no tab uses the ID, and the next event deletes it.
 
 **`CONSENT.UNLINK`** When the visitor ID that a page last sent is gone or different, the page takes a new view ID before its next event. The collector therefore cannot link events after a withdrawal to the old visitor ID. Those events have a view ID without a `view` event until the next view. Consent does link the current view to the visitor, including its events from before the consent.
 
-**`CONSENT.IDENTITY`** Every event with consent carries the same visitor ID, across tabs and visits, until the visitor withdraws. Two browsers never share a visitor ID. A new consent after a withdrawal gets a new ID.
+**`CONSENT.IDENTITY`** Every event with consent carries the same visitor ID, across tabs and visits, until the visitor withdraws or the ID expires. Two browsers never share a visitor ID. A new consent after a withdrawal gets a new ID.
 
 **`CONSENT.BLOCKED-STORAGE`** When the browser blocks storage, the library sends events without a visitor ID.
 

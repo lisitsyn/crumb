@@ -110,6 +110,8 @@ Crumb sends the full page address, including the query string. Keep secrets such
 
 Call `crumb('consent', true)` when the visitor clicks yes, not on every page load. Crumb remembers the answer. If your page repeats an old yes after the visitor said no, Crumb creates a new ID.
 
+A visitor ID lasts 390 days, just under 13 months, and visits do not extend it. After that, Crumb deletes it and continues without an ID. Make your banner forget a yes after the same time, so that it asks again.
+
 Call `crumb('consent', false)` when the visitor says no. This saves only the time of the answer on the device, so that an unfinished yes in another tab cannot undo it. Crumb never sends that time.
 
 ## Try it

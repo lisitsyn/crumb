@@ -53,6 +53,7 @@ No test can confirm the meaning of a step, for example that `Grant` is `crumb('c
 - Each model checks its aspect alone. The browser tests cover how the aspects work together.
 - They leave out link clicks, the engagement timer, tag checks and URL limits. The normal tests cover those.
 - `Identity` and `Linking` let tabs act one at a time. They stop after nine and eight steps.
+- They have no clock. An expired ID follows the same path as a withdrawn one: see `CONSENT.LIFETIME`.
 - They treat random IDs and withdrawal times as unique. They do not cover links through the user agent, the page URL or the time of an event.
 - They assume that a request arrives at most once. The collector does not detect a request that a browser or proxy repeats.
 - They assume that a page defines the `crumb` stub before it calls `crumb`.
