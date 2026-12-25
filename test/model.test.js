@@ -14,8 +14,8 @@ const only = (config, invariant) => `${config.split('INVARIANTS')[0]}INVARIANTS\
 before(requireJava);
 
 describe('the models hold', { concurrency: 4 }, () => {
-  for (const config of ['Startup', 'Navigation', 'Image', 'ImageFaults', 'Consent', 'Identity', 'Linking']) {
-    const model = config.replace('Faults', '');
+  for (const config of ['Startup', 'Navigation', 'Image', 'ImageFaults', 'Consent', 'ConsentTurns', 'Identity', 'Linking']) {
+    const model = config.replace(/Faults|Turns/, '');
     test(`${config} has no error`, async (t) => {
       const { code, output } = await check(model, await readConfig(config), '2');
       assert.equal(code, 0, output);
@@ -38,8 +38,8 @@ const VIOLATIONS = [
   ['Image', { Bug: '"library-does-not-wait"' }, 'EstimateIsNeverNegative'],
   ['Image', { Faulty: 'TRUE' }, 'NeverMissesAView'],
   ['Consent', { Bug: '"id-in-memory"' }, 'NoIdWithoutConsent'],
-  ['Consent', { TabsTakeTurns: 'FALSE' }, 'NoIdWithoutConsent'],
-  ['Consent', { TabsTakeTurns: 'FALSE' }, 'OneIdPerConsent'],
+  ['Consent', { Bug: '"no-withdrawal-check"' }, 'NoIdWithoutConsent'],
+  ['Consent', {}, 'OneIdPerConsent'],
   ['Consent', {}, 'NeverUsesTwoIds'],
   ['Identity', { Bug: '"same-id-for-everyone"' }, 'VisitorsNeverShareAnId'],
   ['Identity', { Bug: '"same-id-for-everyone"' }, 'NewConsentGetsANewId'],

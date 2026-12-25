@@ -9,11 +9,11 @@ Run `npm run test:model`. It needs Java 11 or later: set `JAVA` to its path if `
 | [Startup](Startup.tla) | Does the first view go out once, before queued calls, and not during prerendering? | `LIB.ONCE`, `INSTALL.QUEUE`, `VIEW.PRERENDER`, `VIEW.LOAD` |
 | [Navigation](Navigation.tla) | Does every address change count once? | `SPA.NAVIGATE`, `SPA.DEDUPE`, `VIEW.MANUAL`, `VIEW.BFCACHE` |
 | [Image](Image.tla) | Do the image and the view add up without double counting? | `INSTALL.IMAGE` |
-| [Consent](Consent.tla) | Do all tabs respect consent? | `CONSENT.GRANT`, `CONSENT.WITHDRAW` |
+| [Consent](Consent.tla) | Do all tabs respect consent? | `CONSENT.GRANT`, `CONSENT.WITHDRAW`, `CONSENT.ORDER` |
 | [Identity](Identity.tla) | Does an ID name one visitor, on every visit? | `CONSENT.IDENTITY`, `CONSENT.BLOCKED-STORAGE` |
 | [Linking](Linking.tla) | Can view IDs reveal a visitor after a withdrawal? | `CONSENT.UNLINK`, `VIEW.ID` |
 
-`ImageFaults.cfg` checks the image model again and lets any request fail.
+`ImageFaults.cfg` checks the image model again and lets any request fail. `Consent.cfg` lets three tabs interrupt each other between storage calls. `ConsentTurns.cfg` lets them act one at a time and also checks `OneIdPerConsent`.
 
 ## Replay against the code
 
@@ -39,7 +39,8 @@ No test can confirm the meaning of a step, for example that `Grant` is `crumb('c
 ## What the models found
 
 - **Linking:** a page kept its view ID after a withdrawal, so later events still matched the deleted visitor ID. This is fixed. The variant `view-survives-withdrawal` keeps the mistake as a test.
-- **Consent:** two tabs can race when `TabsTakeTurns` is `FALSE`. This is open: see `spec/caveats/consent-race-between-tabs.md`.
+- **Consent:** a withdrawal was lost when another tab was granting consent at the same moment. This is fixed. The variant `no-withdrawal-check` keeps the mistake as a test, and `test/consent-race.test.js` replays it on `src/crumb.js`.
+- **Consent:** two tabs that grant at the same moment can create two IDs. This is open: see `spec/caveats/two-ids-for-one-consent.md`.
 
 ## Broken variants
 
@@ -52,6 +53,6 @@ No test can confirm the meaning of a step, for example that `Grant` is `crumb('c
 - Each model checks its aspect alone. The browser tests cover how the aspects work together.
 - They leave out link clicks, the engagement timer, tag checks and URL limits. The normal tests cover those.
 - `Identity` and `Linking` let tabs act one at a time. They stop after nine and eight steps.
-- They treat random IDs as unique. They do not cover links through the user agent, the page URL or the time of an event.
+- They treat random IDs and withdrawal times as unique. They do not cover links through the user agent, the page URL or the time of an event.
 - They assume that a request arrives at most once. The collector does not detect a request that a browser or proxy repeats.
 - They assume that a page defines the `crumb` stub before it calls `crumb`.

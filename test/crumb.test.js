@@ -207,7 +207,7 @@ test('CONSENT.WITHDRAW: withdrawal deletes the visitor ID', async (t) => {
   });
   await settle();
   assert.equal(sent[2].i, undefined);
-  assert.equal(await page.evaluate(() => localStorage.length), 0);
+  assert.equal(await page.evaluate(() => localStorage.getItem('crumb_id')), null);
 });
 
 test('CONSENT.WITHDRAW: withdrawal in one tab applies to every open tab', async (t) => {
@@ -220,6 +220,19 @@ test('CONSENT.WITHDRAW: withdrawal in one tab applies to every open tab', async 
   await settle();
   assert.ok(sent[1].i);
   assert.equal(sent[2].i, undefined);
+});
+
+test('CONSENT.GRANT: a repeated grant keeps the visitor ID, also after a withdrawal', async (t) => {
+  const { page, sent, settle } = await harness.open(t);
+  await page.evaluate(() => {
+    for (const granted of [true, true, false, true, true]) crumb('consent', granted);
+    crumb('reachGoal', 'g');
+  });
+  await settle();
+  assert.deepEqual(events(sent), ['view', 'consent', 'consent', 'goal']);
+  assert.notEqual(sent[2].i, sent[1].i);
+  assert.equal(sent[3].i, sent[2].i);
+  assert.match(sent[3].i, /^[0-9a-z]{16,28}$/);
 });
 
 test('CONSENT.UNLINK: events after a withdrawal share no ID with the events before it', async (t) => {

@@ -5,7 +5,7 @@ export const SOURCE = await readFile('src/crumb.js', 'utf8');
 
 export const MISTAKES = [
   ['Linking', 'keeps the view ID after a withdrawal', 'if (linkedVisitorId && visitorId !== linkedVisitorId)', 'if (false)'],
-  ['Linking', 'keeps the visitor ID in memory', '= browser.load(STORAGE_KEY);', '= linkedVisitorId || browser.load(STORAGE_KEY);'],
+  ['Linking', 'keeps the visitor ID in memory', 'const visitorId = loadVisitorId();', 'const visitorId = linkedVisitorId || loadVisitorId();'],
   ['Linking', 'reuses the view ID for a new view', 'viewId = browser.randomId();\n    lastViewUrl', 'viewId ??= browser.randomId();\n    lastViewUrl'],
   ['Navigation', 'does not compare addresses', 'if (browser.address() !== lastViewAddress)', 'if (true)'],
   ['Navigation', 'forgets the address of a manual view', 'lastViewAddress = browser.address();', 'lastViewAddress ??= browser.address();'],

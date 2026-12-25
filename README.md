@@ -106,6 +106,12 @@ Allow the stats server in `script-src` and `connect-src`. Also allow it in `img-
 
 Crumb sends the full page address, including the query string. Keep secrets such as password reset tokens out of tracked addresses. Keep `params` under about 2,000 characters, because everything travels in one URL.
 
+### Consent
+
+Call `crumb('consent', true)` when the visitor clicks yes, not on every page load. Crumb remembers the answer. If your page repeats an old yes after the visitor said no, Crumb creates a new ID.
+
+Call `crumb('consent', false)` when the visitor says no. This saves only the time of the answer on the device, so that an unfinished yes in another tab cannot undo it. Crumb never sends that time.
+
 ## Try it
 
 `npm start` serves the script tag demo on http://127.0.0.1:8080/ and the image demo on http://127.0.0.1:8080/image. It appends events to `events.jsonl`. Set `PORT`, `LOG_FILE` and `TAGS_FILE` to change the port and the files. The collector is a reference for local use: it has no rate limit and no log rotation.

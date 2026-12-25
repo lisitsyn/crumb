@@ -11,10 +11,11 @@
     "test:collector": "node --test --experimental-test-coverage --test-coverage-include=collector/collector.js --test-coverage-include=collector/registry.js --test-coverage-include=collector/embed.js --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 test/collector.test.js",
     "test:source": "CRUMB_DIR=dist/debug node --test test/crumb.test.js test/install.test.js",
     "test:dist": "CRUMB_DIR=dist node --test test/crumb.test.js test/install.test.js test/size.test.js",
-    "test": "npm run lint && npm run build && npm run test:collector && npm run test:source && npm run test:dist",
+    "test": "npm run lint && npm run build && npm run test:race && npm run test:collector && npm run test:source && npm run test:dist",
     "tag": "node collector/tag.js",
     "test:model": "node scripts/fetch-tlc.js && node --test test/model.test.js test/replay.test.js test/replay-chrome.test.js",
-    "lint": "eslint src"
+    "lint": "eslint src",
+    "test:race": "node --test test/consent-race.test.js"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

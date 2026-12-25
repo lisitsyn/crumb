@@ -1,5 +1,6 @@
 const PROTOCOL_VERSION = 1;
-const STORAGE_KEY = 'crumb_id';
+const ID_KEY = 'crumb_id';
+const WITHDRAWAL_KEY = 'crumb_no';
 const ENGAGED_SECONDS = 15;
 const MAX_URL_LENGTH = 1000;
 const MAX_TITLE_LENGTH = 200;
@@ -15,9 +16,14 @@ export const launch = (browser, autoInit) => {
 
   const shorten = (address) => address.slice(0, MAX_URL_LENGTH);
 
+  const loadVisitorId = () => {
+    const [id, withdrawal = ''] = browser.load(ID_KEY).split(' ');
+    return withdrawal === browser.load(WITHDRAWAL_KEY) ? id : '';
+  };
+
   const send = (event, fields) => {
     if (!endpoint) throw new Error('call init first');
-    const visitorId = browser.load(STORAGE_KEY);
+    const visitorId = loadVisitorId();
     if (linkedVisitorId && visitorId !== linkedVisitorId) viewId = browser.randomId();
     linkedVisitorId = visitorId;
     browser.request(endpoint, {
@@ -97,11 +103,14 @@ export const launch = (browser, autoInit) => {
     },
     consent(granted) {
       if (!granted) {
-        browser.forget(STORAGE_KEY);
-      } else if (!browser.load(STORAGE_KEY)) {
-        browser.save(STORAGE_KEY, browser.randomId());
-        if (browser.load(STORAGE_KEY)) send('consent');
+        browser.save(WITHDRAWAL_KEY, Date.now());
+        browser.forget(ID_KEY);
+        return;
       }
+      const withdrawal = browser.load(WITHDRAWAL_KEY);
+      if (loadVisitorId()) return;
+      browser.save(ID_KEY, `${browser.randomId()} ${withdrawal}`);
+      if (loadVisitorId()) send('consent');
     },
   };
 

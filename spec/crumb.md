@@ -72,7 +72,9 @@
 
 **`CONSENT.GRANT`** The library stores nothing on the device before the page calls `crumb('consent', true)`. That call stores a random visitor ID in `localStorage` and sends a `consent` event. Later events carry the visitor ID.
 
-**`CONSENT.WITHDRAW`** `crumb('consent', false)` deletes the visitor ID. Every open tab stops sending it.
+**`CONSENT.WITHDRAW`** `crumb('consent', false)` saves the time of the withdrawal in `localStorage` and deletes the visitor ID. Every open tab stops sending it. The library never sends the time.
+
+**`CONSENT.ORDER`** Each visitor ID is saved with the withdrawal time that the grant read first. The library ignores an ID whose time differs from the latest withdrawal time. Example: tab 1 starts a grant, tab 2 withdraws, and tab 1 then saves its ID. The ID has no time, the withdrawal has one, so no tab uses the ID.
 
 **`CONSENT.UNLINK`** When the visitor ID that a page last sent is gone or different, the page takes a new view ID before its next event. The collector therefore cannot link events after a withdrawal to the old visitor ID. Those events have a view ID without a `view` event until the next view. Consent does link the current view to the visitor, including its events from before the consent.
 

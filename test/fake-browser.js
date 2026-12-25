@@ -23,7 +23,7 @@ const createPage = (device, launch, { path = '/', prerendering = false } = {}) =
     isPrerendering: () => isPrerendering,
     randomId: () => `random-${device.nextId++}`,
     load: (key) => device.storage.get(key) ?? '',
-    save: (key, value) => device.storage.set(key, value),
+    save: (key, value) => device.storage.set(key, String(value)),
     forget: (key) => device.storage.delete(key),
     request: (endpoint, values) => device.sent.push(values),
     warn: (error) => device.warnings.push(error),
