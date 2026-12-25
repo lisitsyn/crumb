@@ -20,6 +20,8 @@
 
 **`TAG.HOSTS`** The collector answers 403 when the page URL has a host that the tag does not list. It ignores the port. It does not include subdomains: `a.test` does not allow `sub.a.test`. It accepts an event without a page URL, because some browsers hide the address.
 
+**`TAG.APPS`** An iOS app uses its bundle ID in lowercase as the host.
+
 ## Library
 
 **`LIB.ENDPOINT`** The library resolves a relative endpoint once, against the page address at `init`.
@@ -83,6 +85,22 @@
 **`CONSENT.IDENTITY`** Every event with consent carries the same visitor ID, across tabs and visits, until the visitor withdraws or the ID expires. Two browsers never share a visitor ID. A new consent after a withdrawal gets a new ID.
 
 **`CONSENT.BLOCKED-STORAGE`** When the browser blocks storage, the library sends events without a visitor ID.
+
+## iOS
+
+The Swift package follows `CONSENT.GRANT`, `CONSENT.UNLINK`, `CONSENT.LIFETIME` and `VIEW.LIMITS`. It stores the visitor ID in `UserDefaults`. An app runs in one process, so `CONSENT.ORDER` does not apply.
+
+**`IOS.VIEW`** `Crumb.view` sends a `view` event with the URL `app://{bundle ID}{path}`, the title, the language and the previous view as referrer. Example: `/settings` in `com.example.app` gives `app://com.example.app/settings`. The package sends no view by itself.
+
+**`IOS.GOAL`** `Crumb.reachGoal` sends a `goal` event with a name and optional JSON params.
+
+**`IOS.LIMITS`** The package cuts each URL to 1,000 characters and each title to 200 characters.
+
+**`IOS.ENDPOINT`** The package keeps the query of the endpoint.
+
+**`IOS.SAFE`** A bad call logs a warning and sends nothing. A failed request is silent and is not retried.
+
+**`IOS.LIVE`** A test sends events from the public Swift API to the real collector.
 
 ## Collector
 

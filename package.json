@@ -15,7 +15,8 @@
     "tag": "node collector/tag.js",
     "test:model": "node scripts/fetch-tlc.js && node --test test/model.test.js test/replay.test.js test/replay-chrome.test.js",
     "lint": "eslint src",
-    "test:race": "node --test test/consent-race.test.js"
+    "test:race": "node --test test/consent-race.test.js",
+    "test:ios": "node --test test/ios.test.js"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

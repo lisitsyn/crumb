@@ -102,6 +102,15 @@ const temporaryFile = async (t, name) => {
   return join(directory, name);
 };
 
+test('TAG.APPS: an iOS app is allowed by its bundle ID', async (t) => {
+  const hits = [];
+  const url = await serve(t, { store: (hit) => hits.push(hit), findTag: () => ({ hosts: ['com.example.app'] }) });
+  const status = async (page) => (await fetch(`${url}?${new URLSearchParams({ v: 1, tag: TAG, e: 'view', u: page })}`)).status;
+  assert.equal(await status('app://com.example.app/settings'), 200);
+  assert.equal(await status('app://com.other.app/settings'), 403);
+  assert.equal(hits[0].url, 'app://com.example.app/settings');
+});
+
 test('TAG.CREATE: a new tag gets a version 4 UUID and keeps the existing tags', async (t) => {
   const file = await temporaryFile(t, 'tags.json');
   assert.equal(await findTag(file, 'missing'), null);
@@ -140,9 +149,9 @@ test('TAG.COMMAND: the command prints both embed codes for the new tag', async (
   const file = await temporaryFile(t, 'tags.json');
   const { code, output } = await runTagCommand(file, 'Blog', 'blog.example.com');
   const [id] = Object.keys(JSON.parse(await readFile(file, 'utf8')));
-  const { script, image } = embed('https://s.test', id);
+  const codes = Object.values(embed('https://s.test', id));
   assert.equal(code, 0);
-  assert.ok(output.includes(script) && output.includes(image));
+  for (const code of codes) assert.ok(output.includes(code), code);
   const failure = await runTagCommand(file, 'Blog');
   assert.equal(failure.code, 1);
   assert.match(failure.output, /Usage/);

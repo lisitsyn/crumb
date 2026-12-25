@@ -114,6 +114,33 @@ A visitor ID lasts 390 days, just under 13 months, and visits do not extend it. 
 
 Call `crumb('consent', false)` when the visitor says no. This saves only the time of the answer on the device, so that an unfinished yes in another tab cannot undo it. Crumb never sends that time.
 
+## iOS apps
+
+Add this repository as a Swift package in Xcode. It needs iOS 17 or later. Create a tag with the app's bundle ID as its host:
+
+```sh
+STATS_ORIGIN=https://stats.example.com npm run tag -- "App" com.example.app
+```
+
+Start Crumb once, for example in the `init` of your `App`:
+
+```swift
+import Crumb
+
+Crumb.start(tag: "3f2b8c1e-9d47-4a6b-8e21-5c0f7a9b1d34", endpoint: URL(string: "https://stats.example.com/pixel.gif")!)
+```
+
+| Call | Effect |
+| --- | --- |
+| `Crumb.view("/settings", title: "Settings")` | Sends a view. Call it when a screen appears, for example in `.onAppear`. The collector records `app://com.example.app/settings`. |
+| `Crumb.reachGoal("signup", ["plan": "pro"])` | Sends a goal. |
+| `Crumb.consent(true)` | Creates a visitor ID in `UserDefaults` for 390 days. Call it only after the user agrees. |
+| `Crumb.consent(false)` | Deletes the visitor ID. |
+
+The app sends nothing automatically. Events wait up to one hour for a connection, but the app loses them if iOS stops it first.
+
+The package includes a privacy manifest that declares product interaction and a user ID for analytics, without tracking. Check it against your own use, and fill in the App Store privacy answers to match.
+
 ## Try it
 
 `npm start` serves the script tag demo on http://127.0.0.1:8080/ and the image demo on http://127.0.0.1:8080/image. It appends events to `events.jsonl`. Set `PORT`, `LOG_FILE` and `TAGS_FILE` to change the port and the files. The collector is a reference for local use: it has no rate limit and no log rotation.
@@ -123,5 +150,7 @@ Call `crumb('consent', false)` when the visitor says no. This saves only the tim
 `npm test` needs Google Chrome. It runs the browser suite against a readable build with a coverage gate, then against the minified build.
 
 `npm run test:model` checks six small TLA+ models, from startup to visitor identity, and replays three of them against `src/crumb.js`. It needs Java and is not part of `npm test`. See [spec/model/README.md](spec/model/README.md).
+
+`npm run test:ios` needs Xcode. It runs the Swift tests and checks that the Swift package reaches the real collector. To run it in a simulator, set `IOS_TARGET=simulator` and `IOS_DESTINATION='platform=iOS Simulator,name=iPhone 17e'`.
 
 The rules are in [spec/crumb.md](spec/crumb.md).
