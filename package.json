@@ -1,0 +1,24 @@
+{
+  "name": "crumb",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "npm run build:release && npm run build:debug",
+    "build:release": "esbuild src/script.js --bundle --format=iife --target=es2020 --minify --outfile=dist/crumb.js && esbuild src/image.js --bundle --format=esm --target=es2020 --minify --outfile=dist/crumb.image.js",
+    "build:debug": "esbuild src/script.js --bundle --format=iife --target=es2020 --outfile=dist/debug/crumb.js && esbuild src/image.js --bundle --format=esm --target=es2020 --outfile=dist/debug/crumb.image.js",
+    "start": "npm run build:release && node collector/start.js",
+    "test:collector": "node --test --experimental-test-coverage --test-coverage-include=collector/collector.js --test-coverage-include=collector/registry.js --test-coverage-include=collector/embed.js --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 test/collector.test.js",
+    "test:source": "CRUMB_DIR=dist/debug node --test test/crumb.test.js test/install.test.js",
+    "test:dist": "CRUMB_DIR=dist node --test test/crumb.test.js test/install.test.js test/size.test.js",
+    "test": "npm run lint && npm run build && npm run test:collector && npm run test:source && npm run test:dist",
+    "tag": "node collector/tag.js",
+    "test:model": "node scripts/fetch-tlc.js && node --test test/model.test.js test/replay.test.js test/replay-chrome.test.js",
+    "lint": "eslint src"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "playwright-core": "^1.66.1"
+  }
+}

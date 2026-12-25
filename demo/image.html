@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Crumb demo</title>
+<h1>Crumb demo</h1>
+<img hidden alt="" src="/00de3000-0000-4000-8000-000000000000.gif" referrerpolicy="no-referrer-when-downgrade" onload="import(src.replace(/gif$/, 'js')).catch(() => {})">
+<p>This page uses the image. <a href="/">See the script tag version</a>.</p>
+<p>Each action appends a line to events.jsonl.</p>
+<button onclick="crumb('reachGoal', 'signup', { plan: 'pro' })">Reach a goal</button>
+<button onclick="history.pushState({}, '', '/?page=' + Date.now())">Navigate</button>
+<button onclick="crumb('consent', true)">Grant consent</button>
+<button onclick="crumb('consent', false)">Withdraw consent</button>
+<p><a href="https://example.com/">Outbound link</a></p>
+</html>

@@ -1,0 +1,114 @@
+# Crumb rules
+
+## Install
+
+**`INSTALL.ATTRIBUTE`** A script tag with `data-tag` starts the library without other code. The default endpoint is `pixel.gif` in the script's folder: `/a/crumb.js?v=2` gives `/a/pixel.gif`. `data-endpoint` replaces the endpoint. The value `false` in `data-spa`, `data-links` or `data-engagement` turns off that tracker.
+
+**`INSTALL.IMAGE`** An image at `/{tag}.gif` imports the library from `/{tag}.js` after it loads. The library takes the tag ID from its own file name and sends to `pixel.gif` in the same folder. The image request is an `image` event, never a `view`. The first view after it carries the source `image`. A blocked library causes no page error.
+
+**`INSTALL.QUEUE`** The page can define a `crumb` stub that queues calls. The library sends the first view, then runs the queued calls in order.
+
+## Tags
+
+**`TAG.ID`** A tag ID is a random version 4 UUID in lowercase, for example `3f2b8c1e-9d47-4a6b-8e21-5c0f7a9b1d34`. Version 7 is not used, because it reveals the creation time. The ID is public and is not a secret. It never changes.
+
+**`TAG.CREATE`** The registry file maps each tag ID to a name and at least one host name. Creating a tag keeps all existing tags. Invalid input changes nothing.
+
+**`TAG.COMMAND`** `npm run tag` creates a tag and prints its script tag and its image.
+
+**`TAG.UNKNOWN`** The collector answers 404 to a tag that is not in the registry, and it stores nothing.
+
+**`TAG.HOSTS`** The collector answers 403 when the page URL has a host that the tag does not list. It ignores the port. It does not include subdomains: `a.test` does not allow `sub.a.test`. It accepts an event without a page URL, because some browsers hide the address.
+
+## Library
+
+**`LIB.ENDPOINT`** The library resolves a relative endpoint once, against the page address at `init`.
+
+**`LIB.OPTIONS`** The page can turn off each automatic tracker with `spa: false`, `links: false` or `engagement: false`.
+
+**`LIB.SAFE`** The library never throws an error into the page. A bad call writes a console warning. A failed request is silent and is not retried.
+
+**`LIB.BROWSER`** Only `src/browser.js` uses browser APIs. One wrapper protects every accessor and every callback that an accessor receives. A failed or missing API gives an empty value and never throws. An event leaves out a value that the browser cannot give: a page without a readable title still sends its view. An error from the page's own `pushState` or `replaceState` call still reaches the page. The lint rule `no-undef` enforces the boundary.
+
+**`LIB.ONCE`** One page has one counter. The library ignores a second `init` and a second copy of the script.
+
+**`LIB.SIZE`** Each minified script is at most 1,900 bytes after gzip.
+
+**`LIB.TRANSPORT`** The library sends each event as a GET request with `fetch` and `keepalive`. The request omits cookies. The library reads each response to its end, so the browser marks the request as finished. This needs `Access-Control-Allow-Origin: *` from the collector. Without that header, events still arrive, but the browser logs an error.
+
+## Views
+
+**`VIEW.LOAD`** `init` sends one `view` event with the URL, referrer, title, screen size and language.
+
+**`VIEW.ID`** Each view gets a new random view ID. Later events carry the ID of the latest view, except after a withdrawal: see `CONSENT.UNLINK`. The library never stores the view ID on the device.
+
+**`VIEW.LIMITS`** The library cuts each URL to 1,000 characters and each title to 200 characters.
+
+**`VIEW.MANUAL`** `hit` sends a view for the given URL, or for the current address. The default referrer is the previous view's URL.
+
+**`VIEW.BFCACHE`** A page that the browser restores from the back/forward cache sends a new view.
+
+**`VIEW.PRERENDER`** A prerendered page sends nothing until the visitor opens it.
+
+## Navigation
+
+**`SPA.NAVIGATE`** The library sends a view when `pushState`, `replaceState`, `popstate` or `hashchange` changes the address.
+
+**`SPA.DEDUPE`** The library compares addresses after the current task ends. A push to `/redirect` followed at once by a replace to `/final` sends one view, for `/final`. A manual `hit` for the new address replaces the automatic view.
+
+## Goals and links
+
+**`GOAL.REACH`** `reachGoal` sends a `goal` event with a name and optional JSON params.
+
+**`LINK.CLASSIFY`** A click on a link with a `download` attribute or a known file extension sends `file`. A click on any other HTTP link to a different host sends `link`. Other clicks send nothing.
+
+**`LINK.BUTTONS`** Left and middle clicks count. Right clicks do not count.
+
+**`LINK.UNLOAD`** A link event reaches the collector when the click leaves the page.
+
+**`ENGAGE.VISIBLE`** The library sends one `engage` event per page load after the page is visible for 15 seconds. Hidden time does not count: 10 visible, 60 hidden and 5 visible seconds send the event.
+
+## Consent
+
+**`CONSENT.GRANT`** The library stores nothing on the device before the page calls `crumb('consent', true)`. That call stores a random visitor ID in `localStorage` and sends a `consent` event. Later events carry the visitor ID.
+
+**`CONSENT.WITHDRAW`** `crumb('consent', false)` deletes the visitor ID. Every open tab stops sending it.
+
+**`CONSENT.UNLINK`** When the visitor ID that a page last sent is gone or different, the page takes a new view ID before its next event. The collector therefore cannot link events after a withdrawal to the old visitor ID. Those events have a view ID without a `view` event until the next view. Consent does link the current view to the visitor, including its events from before the consent.
+
+**`CONSENT.IDENTITY`** Every event with consent carries the same visitor ID, across tabs and visits, until the visitor withdraws. Two browsers never share a visitor ID. A new consent after a withdrawal gets a new ID.
+
+**`CONSENT.BLOCKED-STORAGE`** When the browser blocks storage, the library sends events without a visitor ID.
+
+## Collector
+
+**`COLLECT.FORMAT`** A hit is `GET /pixel.gif` with these query keys. The library omits empty values.
+
+| Key | Meaning |
+| --- | --- |
+| `v` | Protocol version, always `1` |
+| `tag` | Tag ID |
+| `e` | `view`, `goal`, `link`, `file`, `engage`, `consent` or `image` |
+| `k` | View ID |
+| `i` | Visitor ID |
+| `u` | Page URL |
+| `r` | Referrer |
+| `t` | Title |
+| `w` | Screen size, for example `1440x900` |
+| `l` | Language |
+| `n` | Goal name |
+| `h` | Link target |
+| `p` | Params as JSON |
+| `o` | Source, `image` on the first view of an image install |
+
+**`COLLECT.RECORD`** The collector adds the server time and the user agent. It never stores the IP address. It answers with a GIF that browsers do not cache and that any origin can read.
+
+**`COLLECT.IMAGE`** The collector records `GET /{tag}.gif` as an `image` event for that tag.
+
+**`COLLECT.NOSCRIPT`** When a hit has no URL, the collector uses the `Referer` header.
+
+**`COLLECT.VALIDATE`** The collector answers 400 to a wrong version, a missing tag, an unknown event or invalid params. It answers 405 to a method other than GET.
+
+**`COLLECT.STORE-FAILURE`** The collector answers 500 when it cannot store a hit.
+
+**`COLLECT.LOG`** The reference server appends one JSON line per hit.

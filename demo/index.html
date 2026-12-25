@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Crumb demo</title>
+<script async src="/crumb.js" data-tag="00de3000-0000-4000-8000-000000000000"></script>
+<h1>Crumb demo</h1>
+<noscript><img src="/pixel.gif?v=1&amp;tag=00de3000-0000-4000-8000-000000000000&amp;e=view" alt="" referrerpolicy="no-referrer-when-downgrade"></noscript>
+<p>This page uses the script tag. <a href="/image">See the image version</a>.</p>
+<p>Each action appends a line to events.jsonl.</p>
+<button onclick="crumb('reachGoal', 'signup', { plan: 'pro' })">Reach a goal</button>
+<button onclick="history.pushState({}, '', '/?page=' + Date.now())">Navigate</button>
+<button onclick="crumb('consent', true)">Grant consent</button>
+<button onclick="crumb('consent', false)">Withdraw consent</button>
+<p><a href="https://example.com/">Outbound link</a></p>
+</html>
