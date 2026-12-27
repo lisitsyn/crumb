@@ -16,7 +16,8 @@ const FIELDS = {
 const UUID_IMAGE = /\/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\.gif$/;
 
 const readQuery = (address) => {
-  const [path, search] = address.split('?');
+  const [path] = address.split('?');
+  const search = address.slice(path.length);
   if (path.endsWith('/pixel.gif')) return new URLSearchParams(search);
   const image = path.match(UUID_IMAGE);
   return image && new URLSearchParams({ v: 1, tag: image[1], e: 'image' });

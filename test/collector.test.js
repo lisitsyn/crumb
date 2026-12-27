@@ -49,6 +49,13 @@ test('COLLECT.RECORD: stores a hit without the IP address and answers with a GIF
   ]);
 });
 
+test('COLLECT.QUERY: keeps values that contain an unescaped question mark', async (t) => {
+  const { hits, url } = await serveToMemory(t);
+  const query = `v=1&e=view&r=https://blog.test/post?a=1&t=Ready?&tag=${TAG}&u=https://a.test/?b=2`;
+  assert.equal((await fetch(`${url}?${query}`)).status, 200);
+  assert.deepEqual([hits[0].referrer, hits[0].title, hits[0].url], ['https://blog.test/post?a=1', 'Ready?', 'https://a.test/?b=2']);
+});
+
 test('COLLECT.NOSCRIPT: takes the page URL from the Referer header', async (t) => {
   const { hits, url } = await serveToMemory(t);
   await fetch(`${url}?v=1&tag=${TAG}&e=view`, { headers: { Referer: 'https://a.test/page' }, referrerPolicy: 'unsafe-url' });

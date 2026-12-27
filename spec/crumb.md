@@ -127,6 +127,8 @@ The Swift package follows `CONSENT.GRANT`, `CONSENT.UNLINK`, `CONSENT.LIFETIME` 
 
 **`COLLECT.IMAGE`** The collector records `GET /{tag}.gif` as an `image` event for that tag.
 
+**`COLLECT.QUERY`** The query starts at the first `?`. A later `?` is part of a value, because Swift does not escape it. Example: `r=https://blog.example/post?a=1` keeps `?a=1`.
+
 **`COLLECT.NOSCRIPT`** When a hit has no URL, the collector uses the `Referer` header.
 
 **`COLLECT.VALIDATE`** The collector answers 400 to a wrong version, a missing tag, an unknown event or invalid params. It answers 405 to a method other than GET.
