@@ -1,0 +1,11 @@
+{
+  "protocolVersion": "1",
+  "maxUrlLength": 1000,
+  "maxTitleLength": 200,
+  "idLifetimeDays": 390,
+  "fields": {
+    "view": { "both": ["e", "i", "k", "l", "r", "t", "tag", "u", "v"], "webOnly": ["p", "w"] },
+    "goal": { "both": ["e", "i", "k", "n", "p", "tag", "u", "v"], "webOnly": [] },
+    "consent": { "both": ["e", "i", "k", "tag", "u", "v"], "webOnly": [] }
+  }
+}

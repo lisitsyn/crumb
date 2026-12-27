@@ -33,6 +33,10 @@ final class FakeDevice {
         }
     }
 
+    func makeTracker(endpoint: String = "https://stats.test/pixel.gif") throws -> Tracker {
+        Tracker(tag: "TAG", endpoint: try #require(URL(string: endpoint)), app: "com.Example.App", device: device)
+    }
+
     func passDays(_ days: Double) { time += days * 24 * 60 * 60 }
 }
 
@@ -40,13 +44,9 @@ final class FakeDevice {
 struct TrackerTests {
     let fake = FakeDevice()
 
-    func makeTracker(endpoint: String = "https://stats.test/pixel.gif") throws -> Tracker {
-        Tracker(tag: "TAG", endpoint: try #require(URL(string: endpoint)), app: "com.Example.App", device: fake.device)
-    }
-
     @Test("IOS.VIEW: a view carries the screen address and no visitor ID")
     func view() throws {
-        let tracker = try makeTracker()
+        let tracker = try fake.makeTracker()
         tracker.view("/settings", title: "Settings")
         tracker.view("profile")
         #expect(fake.events[0] == [
@@ -61,7 +61,7 @@ struct TrackerTests {
 
     @Test("IOS.LIMITS: long addresses and titles are cut, and unusual paths are encoded")
     func limits() throws {
-        let tracker = try makeTracker()
+        let tracker = try fake.makeTracker()
         tracker.view("/" + String(repeating: "a", count: 2000), title: String(repeating: "b", count: 500))
         tracker.view("/a b?c")
         tracker.view("//double")
@@ -73,7 +73,7 @@ struct TrackerTests {
 
     @Test("IOS.GOAL: a goal carries its params and the current view")
     func goal() throws {
-        let tracker = try makeTracker()
+        let tracker = try fake.makeTracker()
         tracker.reachGoal("early")
         tracker.view("/shop")
         tracker.reachGoal("buy", ["sum": 5, "plan": "a+b & про"])
@@ -86,7 +86,7 @@ struct TrackerTests {
 
     @Test("IOS.SAFE: bad input warns and sends nothing")
     func badInput() throws {
-        let tracker = try makeTracker()
+        let tracker = try fake.makeTracker()
         tracker.reachGoal("")
         tracker.reachGoal("bad", ["date": Date()])
         #expect(fake.warnings.count == 2)
@@ -95,17 +95,17 @@ struct TrackerTests {
 
     @Test("IOS.ENDPOINT: an endpoint keeps its own query")
     func endpointQuery() throws {
-        try makeTracker(endpoint: "https://stats.test/pixel.gif?x=1").view("/")
+        try fake.makeTracker(endpoint: "https://stats.test/pixel.gif?x=1").view("/")
         #expect(fake.events[0]["x"] == "1")
     }
 
     @Test("CONSENT.GRANT: the visitor ID appears only after consent and survives a restart")
     func consent() throws {
-        let tracker = try makeTracker()
+        let tracker = try fake.makeTracker()
         tracker.view("/")
         tracker.consent(true)
         tracker.consent(true)
-        try makeTracker().view("/")
+        try fake.makeTracker().view("/")
         #expect(fake.events.map { $0["e"] } == ["view", "consent", "view"])
         #expect(fake.events[0]["i"] == nil)
         #expect(fake.events[1]["i"] != nil)
@@ -115,7 +115,7 @@ struct TrackerTests {
 
     @Test("CONSENT.UNLINK: events after a withdrawal share no ID with the events before it")
     func withdrawal() throws {
-        let tracker = try makeTracker()
+        let tracker = try fake.makeTracker()
         tracker.view("/")
         tracker.consent(true)
         tracker.consent(false)
@@ -131,7 +131,7 @@ struct TrackerTests {
 
     @Test("CONSENT.LIFETIME: a visitor ID ends 390 days after consent")
     func lifetime() throws {
-        let tracker = try makeTracker()
+        let tracker = try fake.makeTracker()
         tracker.view("/")
         tracker.consent(true)
         fake.passDays(389)

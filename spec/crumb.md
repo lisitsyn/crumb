@@ -86,6 +86,16 @@
 
 **`CONSENT.BLOCKED-STORAGE`** When the browser blocks storage, the library sends events without a visitor ID.
 
+## Shared contract
+
+`spec/contract.json` holds the values that the web library and the Swift package must agree on. Tests on both sides read it.
+
+**`CONTRACT.FIELDS`** Both libraries send the fields under `both` for each event. Only the web library sends the fields under `webOnly`. The list assumes an event with every value present. It leaves out `o`, which only the image install sends, and `h`, because an app has no link events.
+
+**`CONTRACT.LIMITS`** Both libraries use the same protocol version, URL length, title length and visitor ID lifetime.
+
+**`CONTRACT.LINKING`** Both libraries give the same pattern of view IDs and visitor IDs for every sequence of the `Linking` replay.
+
 ## iOS
 
 The Swift package follows `CONSENT.GRANT`, `CONSENT.UNLINK`, `CONSENT.LIFETIME` and `VIEW.LIMITS`. It stores the visitor ID in `UserDefaults`. An app runs in one process, so `CONSENT.ORDER` does not apply.

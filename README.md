@@ -151,6 +151,6 @@ The package includes a privacy manifest that declares product interaction and a 
 
 `npm run test:model` checks six small TLA+ models, from startup to visitor identity, and replays three of them against `src/crumb.js`. It needs Java and is not part of `npm test`. See [spec/model/README.md](spec/model/README.md).
 
-`npm run test:ios` needs Xcode. It runs the Swift tests and checks that the Swift package reaches the real collector. To run it in a simulator, set `IOS_TARGET=simulator` and `IOS_DESTINATION='platform=iOS Simulator,name=iPhone 17e'`.
+`npm run test:ios` needs Xcode. It runs the Swift tests and checks that the Swift package reaches the real collector. `npm run test:ios:replay` also needs Java. It checks that the Swift package and the web library handle consent and IDs alike. To run `test:ios` in a simulator, set `IOS_TARGET=simulator` and `IOS_DESTINATION='platform=iOS Simulator,name=iPhone 17e'`.
 
 The rules are in [spec/crumb.md](spec/crumb.md).

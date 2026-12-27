@@ -6,6 +6,7 @@ import { breakSource, MISTAKES, SOURCE } from './mistakes.js';
 import { check, readConfig, readModel } from './tlc.js';
 import { coverNeighbours, generateTraces } from './traces.js';
 import { play, TRANSLATORS } from './translator.js';
+import { spoilAll, WRONG_ANSWERS } from './wrong-answers.js';
 
 const MODELS = Object.keys(TRANSLATORS);
 
@@ -109,58 +110,12 @@ describe('link 2: no sequence is lost', () => {
   }
 });
 
-const UNUSED = 99;
-const withEntry = (trace, index, entry) => trace.with(index, entry);
-
-const otherName = (trace, index, position) => {
-  const names = trace.map((entry) => entry[2][position]);
-  if (names.filter((name) => name === names[index]).length > 1) return UNUSED;
-  return names.find((name) => name && name !== names[index]);
-};
-
-const WRONG_ANSWERS = {
-  Linking: {
-    'view ID': (trace, index) => {
-      const [step, tab, [view, visitor]] = trace[index];
-      const other = view && otherName(trace, index, 0);
-      return other && withEntry(trace, index, [step, tab, [other, visitor]]);
-    },
-    'visitor ID': (trace, index) => {
-      const [step, tab, [view, visitor]] = trace[index];
-      const other = visitor && otherName(trace, index, 1);
-      return other && withEntry(trace, index, [step, tab, [view, other]]);
-    },
-    'missing visitor ID': (trace, index) => {
-      const [step, tab, [view, visitor]] = trace[index];
-      return visitor && withEntry(trace, index, [step, tab, [view, 0]]);
-    },
-    'unexpected visitor ID': (trace, index) => {
-      const [step, tab, [view, visitor]] = trace[index];
-      return visitor === 0 && withEntry(trace, index, [step, tab, [view, UNUSED]]);
-    },
-  },
-  Navigation: {
-    'view count': (trace, index) => withEntry(trace, index, trace[index].with(2, trace[index][2] + 1)),
-    address: (trace, index) => withEntry(trace, index, trace[index].with(3, trace[index][3] === '/a' ? '/b' : '/a')),
-    'timer count': (trace, index) => withEntry(trace, index, trace[index].with(4, trace[index][4] + 1)),
-  },
-  Startup: {
-    'extra event': (trace, index) => withEntry(trace, index, trace[index].with(2, [...trace[index][2], 'goal'])),
-    'missing event': (trace, index) =>
-      trace[index][2].length > 0 && withEntry(trace, index, trace[index].with(2, trace[index][2].slice(1))),
-    'event kind': (trace, index) =>
-      trace[index][2].length > 0 && withEntry(trace, index, trace[index].with(2, trace[index][2].with(-1, 'other'))),
-  },
-};
-
 describe('link 3: the comparison rejects wrong answers', () => {
   for (const model of MODELS) {
     for (const [name, spoil] of Object.entries(WRONG_ANSWERS[model])) {
       test(`${model}: ${name}`, async (t) => {
         const launch = await loadLibrary(SOURCE);
-        const spoiled = coverNeighbours(generated[model].traces)
-          .flatMap((trace) => trace.map((_, index) => spoil(trace, index)))
-          .filter(Boolean);
+        const spoiled = spoilAll(coverNeighbours(generated[model].traces), spoil);
         assert.ok(spoiled.length > 0);
         for (const trace of spoiled)
           for (const translate of TRANSLATORS[model])

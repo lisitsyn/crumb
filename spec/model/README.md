@@ -34,7 +34,9 @@ Each link of this chain has its own check:
 
 No test can confirm the meaning of a step, for example that `Grant` is `crumb('consent', true)`. Review the `perform` tables in `test/translator.js` when you change them.
 
-`Consent`, `Identity` and `Image` have no replay.
+`test/replay-ios.test.js` plays the same `Linking` sequences on `ios/Sources/Crumb/Tracker.swift`. Each tab becomes one `Tracker`, and all trackers share one storage. The Swift player must reject the same wrong answers, and three broken copies of `Tracker.swift` must fail. Because the web library and the Swift package both match the model on these sequences, they match each other. Run it with `npm run test:ios:replay`, which needs Java and Xcode.
+
+`Navigation` and `Startup` do not apply to apps. `Consent`, `Identity` and `Image` have no replay.
 
 ## What the models found
 
