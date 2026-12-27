@@ -42,6 +42,8 @@
 
 **`VIEW.LOAD`** `init` sends one `view` event with the URL, referrer, title, screen size and language.
 
+**`VIEW.REFERRER`** The first view after a page load carries `document.referrer`. Each later view on that page carries the previous view's URL. A view from the back/forward cache carries `document.referrer` again. Most sites share only their origin. Example: a visit from `https://blog.example/post` gives `https://blog.example/`.
+
 **`VIEW.ID`** Each view gets a new random view ID. Later events carry the ID of the latest view, except after a withdrawal: see `CONSENT.UNLINK`. The library never stores the view ID on the device.
 
 **`VIEW.LIMITS`** The library cuts each URL to 1,000 characters and each title to 200 characters.
@@ -102,9 +104,11 @@ The Swift package follows `CONSENT.GRANT`, `CONSENT.UNLINK`, `CONSENT.LIFETIME` 
 
 **`IOS.VIEW`** `Crumb.view` sends a `view` event with the URL `app://{bundle ID}{path}`, the title, the language and the previous view as referrer. Example: `/settings` in `com.example.app` gives `app://com.example.app/settings`. The package sends no view by itself.
 
+**`IOS.REFERRER`** `Crumb.opened(from:)` sets the referrer of the next view only. Later views carry the previous screen again. A call with `nil` removes a referrer that no view has used.
+
 **`IOS.GOAL`** `Crumb.reachGoal` sends a `goal` event with a name and optional JSON params.
 
-**`IOS.LIMITS`** The package cuts each URL to 1,000 characters and each title to 200 characters.
+**`IOS.LIMITS`** The package cuts each URL, including the referrer, to 1,000 characters and each title to 200 characters.
 
 **`IOS.ENDPOINT`** The package keeps the query of the endpoint.
 

@@ -7,7 +7,7 @@ Run `npm run test:model`. It needs Java 11 or later: set `JAVA` to its path if `
 | Model | Question | Rules |
 | --- | --- | --- |
 | [Startup](Startup.tla) | Does the first view go out once, before queued calls, and not during prerendering? | `LIB.ONCE`, `INSTALL.QUEUE`, `VIEW.PRERENDER`, `VIEW.LOAD` |
-| [Navigation](Navigation.tla) | Does every address change count once? | `SPA.NAVIGATE`, `SPA.DEDUPE`, `VIEW.MANUAL`, `VIEW.BFCACHE` |
+| [Navigation](Navigation.tla) | Does every address change count once, with the right referrer? | `SPA.NAVIGATE`, `SPA.DEDUPE`, `VIEW.MANUAL`, `VIEW.BFCACHE`, `VIEW.REFERRER` |
 | [Image](Image.tla) | Do the image and the view add up without double counting? | `INSTALL.IMAGE` |
 | [Consent](Consent.tla) | Do all tabs respect consent? | `CONSENT.GRANT`, `CONSENT.WITHDRAW`, `CONSENT.ORDER` |
 | [Identity](Identity.tla) | Does an ID name one visitor, on every visit? | `CONSENT.IDENTITY`, `CONSENT.BLOCKED-STORAGE` |
@@ -29,14 +29,14 @@ Each link of this chain has its own check:
 | --- | --- |
 | Model to replay model | `FollowsModel` rejects a forbidden step. Equal numbers of states and moves reveal a missing step. The test removes each step in turn to confirm this. |
 | Replay model to test | The test reads as many sequences as TLC printed, and every step of the translator occurs. |
-| Comparison | The replay must fail for wrong expected answers, and for nine broken copies of `src/crumb.js`. |
-| Fake browser to Chrome | `test/replay-chrome.test.js` plays sequences that cover every pair of neighbouring steps in Chrome. The nine broken copies must fail there too. |
+| Comparison | The replay must fail for wrong expected answers, and for eleven broken copies of `src/crumb.js`. |
+| Fake browser to Chrome | `test/replay-chrome.test.js` plays sequences that cover every pair of neighbouring steps in Chrome. The eleven broken copies must fail there too. |
 
 No test can confirm the meaning of a step, for example that `Grant` is `crumb('consent', true)`. Review the `perform` tables in `test/translator.js` when you change them.
 
 `test/replay-ios.test.js` plays the same `Linking` sequences on `ios/Sources/Crumb/Tracker.swift`. Each tab becomes one `Tracker`, and all trackers share one storage. The Swift player must reject the same wrong answers, and three broken copies of `Tracker.swift` must fail. Because the web library and the Swift package both match the model on these sequences, they match each other. Run it with `npm run test:ios:replay`, which needs Java and Xcode.
 
-`Navigation` and `Startup` do not apply to apps. `Consent`, `Identity` and `Image` have no replay.
+`Navigation` and `Startup` do not apply to apps. `IOS.REFERRER` has no model: it is one value that the next view uses, and `TrackerTests.swift` covers it. `Consent`, `Identity` and `Image` have no replay.
 
 ## What the models found
 

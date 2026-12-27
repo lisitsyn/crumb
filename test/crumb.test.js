@@ -26,6 +26,14 @@ test('VIEW.LOAD: init sends one view with page details and no visitor ID', async
   assert.equal((await harness.received((entry) => entry.event === 'view')).title, 'Home');
 });
 
+test('VIEW.REFERRER: the first view names the outside page, and later views name the previous page', async (t) => {
+  const { page, settle } = await harness.open(t, { referrer: 'https://blog.test/' });
+  await page.evaluate(() => history.pushState({}, '', '/next'));
+  const sent = await settle();
+  assert.deepEqual(sent.map((hit) => hit.r), ['https://blog.test/', `${harness.origin}/start`]);
+  assert.equal((await harness.received((hit) => hit.url.endsWith('/start'))).referrer, 'https://blog.test/');
+});
+
 test('VIEW.LIMITS: long titles and URLs are cut', async (t) => {
   const { sent, settle, page } = await harness.open(t, { path: `/${'a'.repeat(2000)}` });
   await page.evaluate(() => crumb('hit', '/x', { title: 'b'.repeat(500) }));

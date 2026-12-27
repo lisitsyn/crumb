@@ -31,6 +31,7 @@ export const WRONG_ANSWERS = {
   Navigation: {
     'view count': (trace, index) => withEntry(trace, index, trace[index].with(2, trace[index][2] + 1)),
     address: (trace, index) => withEntry(trace, index, trace[index].with(3, trace[index][3] === '/a' ? '/b' : '/a')),
+    referrer: (trace, index) => withEntry(trace, index, trace[index].with(5, trace[index][5] === '/a' ? 'outside' : '/a')),
     'timer count': (trace, index) => withEntry(trace, index, trace[index].with(4, trace[index][4] + 1)),
   },
   Startup: {

@@ -106,6 +106,10 @@ Allow the stats server in `script-src` and `connect-src`. Also allow it in `img-
 
 Crumb sends the full page address, including the query string. Keep secrets such as password reset tokens out of tracked addresses. Keep `params` under about 2,000 characters, because everything travels in one URL.
 
+### Referrers
+
+Each view records where the visitor came from. The first view of a page carries the browser's referrer, and later views carry the previous page. Most sites share only their origin, for example `https://blog.example/` and not the full post address. Some share nothing.
+
 ### Consent
 
 Call `crumb('consent', true)` when the visitor clicks yes, not on every page load. Crumb remembers the answer. If your page repeats an old yes after the visitor said no, Crumb creates a new ID.
@@ -133,9 +137,20 @@ Crumb.start(tag: "3f2b8c1e-9d47-4a6b-8e21-5c0f7a9b1d34", endpoint: URL(string: "
 | Call | Effect |
 | --- | --- |
 | `Crumb.view("/settings", title: "Settings")` | Sends a view. Call it when a screen appears, for example in `.onAppear`. The collector records `app://com.example.app/settings`. |
+| `Crumb.opened(from: url)` | Sets the referrer of the next view. See below. |
 | `Crumb.reachGoal("signup", ["plan": "pro"])` | Sends a goal. |
 | `Crumb.consent(true)` | Creates a visitor ID in `UserDefaults` for 390 days. Call it only after the user agrees. |
 | `Crumb.consent(false)` | Deletes the visitor ID. |
+
+To record the web page that opened the app through a [universal link](https://developer.apple.com/documentation/xcode/allowing-apps-and-websites-to-link-to-your-content), pass on what iOS reports. Call it before the view for the linked screen:
+
+```swift
+.onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+    Crumb.opened(from: activity.referrerURL)
+}
+```
+
+iOS does not always know the page. The view then carries the previous screen, or no referrer if it is the first. iOS does not report which App Store link led to an install.
 
 The app sends nothing automatically. Events wait up to one hour for a connection, but the app loses them if iOS stops it first.
 

@@ -14,6 +14,7 @@ final class Tracker {
     private var viewID: String?
     private var linkedVisitorID: String?
     private var lastURL: String?
+    private var outsideReferrer: String?
 
     init(tag: String, endpoint: URL, app: String, device: Device) {
         self.tag = tag.lowercased()
@@ -22,15 +23,20 @@ final class Tracker {
         self.device = device
     }
 
+    func opened(from referrer: URL?) {
+        outsideReferrer = referrer.map { String($0.absoluteString.prefix(Self.maxURLLength)) }
+    }
+
     func view(_ path: String, title: String? = nil) {
         let url = address(path)
         viewID = device.randomID()
         send("view", [
-            "r": lastURL,
+            "r": outsideReferrer ?? lastURL,
             "t": title.map { String($0.prefix(Self.maxTitleLength)) },
             "l": device.language(),
         ], url: url)
         lastURL = url
+        outsideReferrer = nil
     }
 
     func reachGoal(_ name: String, _ params: [String: Any]? = nil) {

@@ -4,9 +4,9 @@ EXTENDS Navigation, TLC
 VARIABLE trace
 
 Log(step, argument) ==
-  trace' = Append(trace, <<step, argument, Len(views'), views'[Len(views')].address, timers'>>)
+  trace' = Append(trace, <<step, argument, Len(views'), views'[Len(views')].address, timers', views'[Len(views')].from>>)
 
-ReplayInit == Init /\ trace = <<<<"Open", address, 1, address, 0>>>>
+ReplayInit == Init /\ trace = <<<<"Open", address, 1, address, 0, "outside">>>>
 
 ReplayNext ==
   \/ \E target \in Addresses : Move(target) /\ Log("Move", target)

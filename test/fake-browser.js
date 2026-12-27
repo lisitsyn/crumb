@@ -1,4 +1,5 @@
 const ORIGIN = 'https://page.test';
+export const OUTSIDE = 'https://outside.test/';
 
 const INIT = ['tag', { endpoint: 'https://stats.test/pixel.gif' }];
 
@@ -16,7 +17,7 @@ const createPage = (device, launch, { path = '/', prerendering = false } = {}) =
     address: () => address,
     resolve: (target) => new URL(target, address).href,
     title: () => 'Page',
-    referrer: () => '',
+    referrer: () => OUTSIDE,
     language: () => 'en',
     screenSize: () => '1x1',
     isVisible: () => true,

@@ -52,6 +52,7 @@ test('IOS.LIVE: the collector records what the Swift package sends', () => {
     hits.find((hit) => (hit.goal ?? hit.event) === name),
   );
   assert.deepEqual([view.tag, view.url, view.title], [run.tag, 'app://com.example.app/home', 'Дом + 1']);
+  assert.equal(view.referrer, 'https://blog.test/post?a=1&b=2');
   assert.ok(view.language);
   assert.equal(view.visitorId, undefined);
   assert.ok(consent.visitorId);

@@ -18,6 +18,10 @@ public enum Crumb {
         started?.view(path, title: title)
     }
 
+    public static func opened(from referrer: URL?) {
+        started?.opened(from: referrer)
+    }
+
     public static func reachGoal(_ name: String, _ params: [String: Any]? = nil) {
         started?.reachGoal(name, params)
     }

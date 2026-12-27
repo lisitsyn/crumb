@@ -1,5 +1,6 @@
 import { build } from 'esbuild';
 import { chromium } from 'playwright-core';
+import { OUTSIDE } from './fake-browser.js';
 
 const ORIGIN = 'https://page.test';
 const HTML = `<!doctype html><title>Page</title>
@@ -74,7 +75,7 @@ export const launchChrome = async () => {
         if (!tabs.has(tab)) tabs.set(tab, await context.newPage());
         const page = tabs.get(tab);
         if (prerendering) await page.addInitScript(pretendPrerendering);
-        await page.goto(ORIGIN + path);
+        await page.goto(ORIGIN + path, { referer: OUTSIDE });
         return control(page);
       },
       takeEvents: async () => {

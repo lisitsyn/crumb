@@ -32,6 +32,8 @@ const VIOLATIONS = [
   ['Startup', {}, 'NeverStartsWithQueuedCalls'],
   ['Navigation', { Bug: '"no-address-check"' }, 'MovesCountOnce'],
   ['Navigation', { Bug: '"hit-not-seen"' }, 'MovesCountOnce'],
+  ['Navigation', { Bug: '"outside-repeats"' }, 'ViewsNameThePreviousView'],
+  ['Navigation', { Bug: '"restore-names-itself"' }, 'LoadsNameTheOutsidePage'],
   ['Navigation', {}, 'NeverMergesMoves'],
   ['Image', { Bug: '"image-is-view"' }, 'EachLoadCountsOnce'],
   ['Image', { Bug: '"library-does-not-wait"' }, 'ViewsFollowTheirImage'],

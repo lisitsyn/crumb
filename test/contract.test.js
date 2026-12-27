@@ -32,9 +32,10 @@ test('CONTRACT.FIELDS: the web library sends the agreed fields', () => {
 test('CONTRACT.LIMITS: the web library uses the agreed limits', (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 0, 1) });
   const { page, world } = openPage();
-  page.call('hit', `/${'a'.repeat(5000)}`, { title: 'b'.repeat(5000) });
+  page.call('hit', `/${'a'.repeat(5000)}`, { title: 'b'.repeat(5000), referrer: `https://ref.test/${'c'.repeat(5000)}` });
   const long = world.takeEvents().at(-1);
   assert.equal(long.u.length, CONTRACT.maxUrlLength);
+  assert.equal(long.r.length, CONTRACT.maxUrlLength);
   assert.equal(long.t.length, CONTRACT.maxTitleLength);
   page.call('consent', true);
   const isIdentified = () => {

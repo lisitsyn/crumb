@@ -7,7 +7,12 @@ VARIABLES address, seen, timers, moves, others, views
 
 vars == <<address, seen, timers, moves, others, views>>
 
-View(why) == Append(views, [why |-> why, address |-> address])
+Referrer(why) ==
+  CASE why = "restore" /\ Bug # "restore-names-itself" -> "outside"
+    [] why # "restore" /\ Bug = "outside-repeats" -> "outside"
+    [] OTHER -> seen
+
+View(why) == Append(views, [why |-> why, address |-> address, from |-> Referrer(why)])
 
 Init ==
   /\ address \in Addresses
@@ -15,7 +20,7 @@ Init ==
   /\ timers = 0
   /\ moves = 0
   /\ others = 0
-  /\ views = <<[why |-> "first", address |-> address]>>
+  /\ views = <<[why |-> "first", address |-> address, from |-> "outside"]>>
 
 Move(target) ==
   /\ moves < MaxMoves
@@ -51,6 +56,12 @@ Spec == Init /\ [][Next]_vars /\ WF_vars(TimerFires)
 MovesCountOnce ==
   \A i \in 2..Len(views) :
     views[i].why = "move" => views[i].address # views[i - 1].address
+ViewsNameThePreviousView ==
+  \A i \in 1..Len(views) :
+    views[i].why \in {"move", "hit"} => views[i].from = views[i - 1].address
+LoadsNameTheOutsidePage ==
+  \A i \in 1..Len(views) :
+    views[i].why \in {"first", "restore"} => views[i].from = "outside"
 AddressIsCounted == timers = 0 => views[Len(views)].address = address
 LastAddressIsCounted == <>[](views[Len(views)].address = address)
 

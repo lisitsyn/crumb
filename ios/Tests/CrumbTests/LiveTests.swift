@@ -14,6 +14,7 @@ func live() throws {
     Crumb.view("/too-early")
     Crumb.start(tag: tag, endpoint: endpoint, app: "com.example.app")
     Crumb.start(tag: "ignored", endpoint: endpoint)
+    Crumb.opened(from: URL(string: "https://blog.test/post?a=1&b=2"))
     Crumb.view("/home", title: "Дом + 1")
     Crumb.consent(true)
     Crumb.reachGoal("signup", ["plan": "a+b"])

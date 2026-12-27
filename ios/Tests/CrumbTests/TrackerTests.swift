@@ -59,6 +59,23 @@ struct TrackerTests {
         #expect(fake.storage.isEmpty)
     }
 
+    @Test("IOS.REFERRER: the next view names the page that opened the app, and later views name the previous screen")
+    func referrer() throws {
+        let tracker = try fake.makeTracker()
+        tracker.opened(from: URL(string: "https://blog.test/post?a=1"))
+        tracker.view("/product")
+        tracker.view("/cart")
+        tracker.opened(from: URL(string: "https://news.test/"))
+        tracker.view("/product")
+        tracker.opened(from: URL(string: "https://unused.test/"))
+        tracker.opened(from: nil)
+        tracker.view("/home")
+        #expect(fake.events.map { $0["r"] } == [
+            "https://blog.test/post?a=1", "app://com.example.app/product",
+            "https://news.test/", "app://com.example.app/product",
+        ])
+    }
+
     @Test("IOS.LIMITS: long addresses and titles are cut, and unusual paths are encoded")
     func limits() throws {
         let tracker = try fake.makeTracker()

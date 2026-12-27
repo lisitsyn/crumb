@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { OUTSIDE } from './fake-browser.js';
 
 const createNames = () => {
   const real = new Map();
@@ -53,10 +54,11 @@ const translateNavigation = (world) => {
       TimerFires: () => page.runTask(),
       OtherView: (why) => (why === 'hit' ? page.call('hit') : page.restore()),
     },
-    compare: async ([, , count, path, timers], events) => {
+    compare: async ([, , count, path, timers, from], events) => {
       sent.push(...events);
       assert.equal(sent.length, count, 'views sent');
       assert.equal(new URL(sent.at(-1).u).pathname, path, 'last address');
+      assert.equal(sent.at(-1).r, from === 'outside' ? OUTSIDE : new URL(from, sent.at(-1).u).href, 'referrer');
       assert.equal(await page.pendingTasks(), timers, 'timers');
       assert.equal(new Set(sent.map((event) => event.k)).size, count, 'view IDs');
     },

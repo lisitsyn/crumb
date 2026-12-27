@@ -62,7 +62,7 @@ export const createHarness = async () => {
   });
   const runs = [];
 
-  const open = async (t, { calls, options = '', body = '', before, path = '/start', clock = false, head, javaScriptEnabled = true, prepare } = {}) => {
+  const open = async (t, { calls, options = '', body = '', before, path = '/start', clock = false, head, javaScriptEnabled = true, prepare, referrer } = {}) => {
     const init = `crumb('init','${TAG}',{endpoint:'${collector.origin}/pixel.gif'${options}});`;
     const snippet = `<script>${STUB}${calls ?? init}</script><script src="/crumb.js"></script>`;
     html = `<!doctype html><title>Home</title>${head ?? snippet}${body}`;
@@ -85,7 +85,7 @@ export const createHarness = async () => {
       runs.push(...entries.filter((entry) => /\.js(\?|$)/.test(entry.url)));
       await context.close();
     });
-    await page.goto(site.origin + path);
+    await page.goto(site.origin + path, { referer: referrer });
     const settle = async () => {
       await page.evaluate(() => new Promise((resolve) => setTimeout(resolve)));
       const marker = page.waitForRequest(/marker/);

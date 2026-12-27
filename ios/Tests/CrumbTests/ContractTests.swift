@@ -44,8 +44,10 @@ struct ContractTests {
     func limits() throws {
         let contract = try Contract.load()
         let tracker = try fake.makeTracker()
+        tracker.opened(from: URL(string: "https://ref.test/" + String(repeating: "c", count: 5000)))
         tracker.view("/" + String(repeating: "a", count: 5000), title: String(repeating: "b", count: 5000))
         #expect(fake.events[0]["u"]?.count == contract.maxUrlLength)
+        #expect(fake.events[0]["r"]?.count == contract.maxUrlLength)
         #expect(fake.events[0]["t"]?.count == contract.maxTitleLength)
         tracker.consent(true)
         fake.passDays(contract.idLifetimeDays - 0.001)
